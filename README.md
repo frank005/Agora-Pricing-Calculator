@@ -1,190 +1,96 @@
 # Agora SDK Pricing Calculator
 
-## Overview
+An unofficial calculator for estimating Agora Video Calling / Interactive Live Streaming / Broadcast Streaming costs, including recording and AI add-ons. The total updates live as you type, and you can see it per session, per month or per year.
 
-This project is a comprehensive pricing calculator for estimating the cost of using Agora SDK for video streaming. It supports both Interactive Live Streaming and Broadcast Streaming pricing models, with detailed cost breakdowns, tier visualizations, and advanced discount controls.
+> **Disclaimer:** This is not an official Agora calculator and may be wrong. Always confirm quotes against [Agora's pricing](https://www.agora.io/en/pricing/agora-rtc/). Free monthly minutes are **not** deducted.
 
-> **Disclaimer:** This is not an official calculator and may provide incorrect estimates. This will overestimate the host cost.
-
-## Features
-
-### Core Functionality
-- **Multiple Hosts**: Add or remove hosts and choose different resolutions (120p, 360p, 480p, 540p, 720p, 1080p, 4K)
-- **Audience Management**: Specify audience count with option for Broadcast Streaming pricing
-- **Duration-based Calculation**: Calculate costs based on streaming duration in minutes
-- **Dual Discount System**: Separate discounts for RTC/AINS and recording services
-
-### Advanced Features
-- **Screenshare Support**: Enable screenshare with configurable resolution (120p, 360p, 480p, 540p, 720p, 1080p, 4K)
-- **Cloud Recording**: Calculate cloud recording costs based on aggregate resolution
-- **Web Page Recording**: Support for 720p and 1080p web page recording
-- **AINS (AI Noise Suppression)**: Additional cost for AI-powered noise suppression (applied to hosts only)
-- **Broadcast Streaming**: Toggle between Interactive Live Streaming and Broadcast Streaming for audience pricing
-- **Real-Time Speech-To-Text (Transcription)**: Support for multiple languages with configurable language count
-- **Translation Services**: Real-time translation with support for multiple target languages
-- **Advanced Discount Controls**: Comprehensive discount management system
-
-### Advanced Discount Controls
-- **Master Discount**: Set a master discount applied to all RTC tiers by default
-- **Tiered Discount Structure**: Volume-based discounts for different usage tiers
-  - Configurable number of sessions per month
-  - Dynamic tier creation and management
-  - Per-resolution discount rates for each tier
-- **Individual Resolution Discounts**: Flat discounts for each resolution tier
-- **Broadcast Streaming Discounts**: Separate discount structure for broadcast streaming
-- **Additional Services Discounts**: 
-  - AINS discount
-  - Transcription and translation discounts
-  - Advanced recording discounts (cloud and web page recording)
-
-### Detailed Breakdowns & Export
-- **Cost Details Popup**: Comprehensive breakdown showing:
-  - Individual host costs and subscriptions
-  - Audience cost with pricing mode
-  - Additional services (recording, AINS, transcription, translation)
-  - Discount calculations
-  - Final cost summary
-- **Tier Breakdown Visualization**: Progress bars showing usage across HD, Full HD, 2K, and 2K+ tiers
-- **Real-time Tier Information**: Current tier status and usage percentages
-- **Export Functionality**: 
-  - Export detailed cost breakdown to PDF
-  - Export cost details to CSV format
-
-## File Structure
-
-```
-Audience-Pricing-Calculator/
-├── index.html          # Main HTML file with all UI components
-├── style.css           # All CSS styles and responsive design
-├── script.js           # All JavaScript functionality and calculations
-└── README.md           # This file
-```
+Prices last verified: **December 14, 2026**.
 
 ## Usage
 
-### Basic Usage
-1. **Clone or download** the repository
-2. **Open `index.html`** in your web browser
-3. **Add hosts** using the "Add Host" button and select their resolutions
-4. **Configure audience**:
-   - Enter the number of audience members
-   - Optionally enable Broadcast Streaming pricing
-5. **Set duration** in minutes
-6. **Enable optional features**:
-   - Screenshare with resolution selection
-   - AINS (AI Noise Suppression)
-   - Cloud Recording
-   - Web Page Recording with resolution selection
-   - Real-Time Speech-To-Text with language count
-   - Translation with target language count
-7. **Apply discounts** (optional):
-   - RTC/AINS discount percentage
-   - Recording discount percentage
-8. **Calculate** by clicking the "Calculate" button
-9. **View details** using:
-   - "Show Cost Details" for comprehensive breakdown
-   - "Show Tier Breakdown" for tier visualization
+Open `index.html` in a browser. There is no build step. (Use a local server such as `python3 -m http.server` if you want the share-link "copy" button to use the clipboard API.)
 
-### Advanced Discount Configuration
-1. **Enable Advanced Discount Controls** by checking the checkbox
-2. **Click "Configure"** to open the advanced discount modal
-3. **Set Master Discount** for all RTC tiers
-4. **Configure Tiered Discounts**:
-   - Set number of sessions per month
-   - Add/remove tiers as needed
-   - Set discount percentages for each resolution per tier
-5. **Configure Individual Discounts** for each resolution tier
-6. **Set Broadcast Streaming Discounts** (when broadcast streaming is enabled)
-7. **Configure Additional Services Discounts**:
-   - AINS discount
-   - Transcription and translation discounts
-   - Advanced recording discounts
-8. **Save Discounts** to apply the configuration
+1. Enter the **customer name** (optional). **Save quote** stores the scenario and discounts in this browser, and you can reopen it later from the saved-quotes list. **New quote** starts from a clean slate.
+1. Pick a **Quick start** preset or set the scenario manually.
+2. **Session:** duration and sessions per month.
+3. **Hosts:** add hosts and choose each one's published resolution. Each host shows its billed tier and aggregate resolution. Hover the pixel count for the calculation.
+4. **Screen share:** shared by Host 1. Other hosts and the audience subscribe to it.
+5. **Audience:** count and pricing mode:
+   - *Interactive Live Streaming*: ultra-low latency, standard RTC rates.
+   - *Broadcast Streaming*: low latency, audience-only rates.
+6. **Low-quality (dual) stream:** optionally bill the audience, or everyone, at the low-stream resolution.
+7. **Add-ons:** AI Noise Suppression, Cloud Recording, Web Page Recording, Real-Time STT (with an "audio unmuted %" input), language identification and translation.
+8. **Discounts:** simple RTC/AINS, Recording and STT/Translation percentages, or **Advanced…** for per-tier discounts and monthly volume tiers.
 
-## Pricing Models
+The results panel shows:
 
-### Interactive Live Streaming (Default)
-- Host-to-host communication
-- Audience subscribes to all hosts
-- Standard Agora pricing tiers
+- A basic cost per line item with its tier badge, with list price struck through when a discount applies. **Cost details** has the rates, minutes, subscriptions and aggregate-pixel math.
+- An Interactive vs Broadcast audience comparison.
+- A self-serve package comparison.
+- Buttons for **Cost details**, **Tier breakdown**, **Copy share link**, **Export CSV** and **Export PDF**.
 
-### Broadcast Streaming (Optional)
-- Lower cost for audience members
-- Same host-to-host pricing
-- Different audience pricing table
+Saved quotes and the current draft live in this browser's localStorage, so they aren't shared between computers or browsers. To hand a quote to someone else, use **Copy share link** (the link encodes the full scenario, discounts and customer name) or export CSV/PDF.
 
-## Technical Details
+## How costs are calculated
 
-### Resolution Tiers
-- **Audio Only**: $0.99/1,000 min
-- **HD**: ≤ 921,600 pixels ($3.99/1,000 min)
-- **Full HD**: 921,601 - 2,073,600 pixels ($8.99/1,000 min)
-- **2K**: 2,073,601 - 3,686,400 pixels ($15.99/1,000 min)
-- **2K+**: > 3,686,400 pixels ($35.99/1,000 min)
+| | Audio | HD (≤ 921,600 px) | Full HD (≤ 2,073,600 px) | 2K (≤ 3,686,400 px) | 2K+ |
+|---|---|---|---|---|---|
+| Interactive (hosts and interactive audience) | $0.99 | $3.99 | $8.99 | $15.99 | $35.99 |
+| Broadcast Streaming audience | $0.59 | $1.99 | $4.59 | $7.99 | $17.99 |
+| Cloud Recording | $1.49 | $5.99 | $13.49 | $23.99 | $53.99 |
 
-### Broadcast Streaming Tiers
-- **Audio Only**: $0.59/1,000 min
-- **HD**: ≤ 921,600 pixels ($1.99/1,000 min)
-- **Full HD**: 921,601 - 2,073,600 pixels ($4.59/1,000 min)
-- **2K**: 2,073,601 - 3,686,400 pixels ($7.99/1,000 min)
-- **2K+**: > 3,686,400 pixels ($17.99/1,000 min)
+Prices are USD per 1,000 minutes.
 
-### Additional Services
-- **Cloud Recording**: Based on aggregate resolution
-  - Audio Only: $1.49/1,000 min
-  - HD Video: $5.99/1,000 min
-  - Full HD Video: $13.49/1,000 min
-  - 2K Video: $23.99/1,000 min
-  - 2K+ Video: $53.99/1,000 min
-- **Web Page Recording**: 
-  - HD (720p): $14/1,000 min
-  - Full HD (1080p): $28/1,000 min
-- **AINS**: $0.59/1,000 min per host
-- **Screenshare Audio**: $0.99/1,000 min
-- **Real-Time Speech-To-Text**: $16.99/1,000 min per host
-- **Translation**: $8.99/1,000 min per host per translation language
+| Add-on | Price per 1,000 min |
+|---|---|
+| Web Page Recording | $14 (720p) / $28 (1080p) |
+| AI Noise Suppression | $0.59 per host |
+| Real-Time STT | $16.99 per host, while their audio is published |
+| Translation | $8.99 per host, per target language (on top of STT) |
+| Language identification (2+ source languages) | $5.00 |
 
-### Tiered Discount System
-- **Volume-based pricing**: Discounts increase with higher usage tiers
-- **Per-resolution discounts**: Different discount rates for each resolution tier
-- **Session-based calculation**: Discounts calculated based on monthly session count
-- **Master discount**: Default discount applied to all tiers
-- **Persistent storage**: Discount configurations saved in browser localStorage
+Billing rules:
 
-## Browser Compatibility
+- **Aggregate resolution:** each user is billed at the tier of the *sum* of all video streams they subscribe to. A user who subscribes to no video is billed at the audio rate. Audio isn't billed separately when video is subscribed.
+- **Hosts** subscribe to every other host, plus the screen share if it's on. A lone host is billed at the audio rate.
+- **Screen share** joins as its own user, publishes only, and is billed at the audio rate.
+- **Audience** subscribes to all hosts plus the screen share.
+- **Low stream:** subscribers are billed at the low-stream resolution they actually receive. It never bills higher than the host's own resolution.
+- **Cloud Recording** is billed per session at the aggregate resolution of the recorded streams. Individual and composite modes cost the same. Idle time is not included.
+- **STT and Translation** are billed for every minute a host's audio is published, **including silence**. Only muting or unpublishing the audio (`setMuted` / `setEnabled(false)`) stops billing. Leave "audio unmuted %" at 100% unless hosts mute when they aren't talking.
+- **Rounding:** each line is rounded to the cent and the total is the sum of the displayed lines.
 
-This calculator works in all modern browsers that support:
-- ES6 JavaScript features
-- CSS Grid and Flexbox
-- HTML5 form elements
-- localStorage for saving discount configurations
-- Blob API for CSV export
-- Canvas API for PDF export
+### Volume tiers (advanced)
 
-## Export Features
+Monthly minutes (duration × sessions per month × users) are **pooled across all users billed at the same resolution tier**, then split into your volume tiers (in thousands of minutes). Interactive and Broadcast Streaming have separate tier tables. With volume tiers on, per-session figures are the monthly average.
 
-### PDF Export
-- Exports detailed cost breakdown as PDF
-- Uses jsPDF and html2canvas libraries
-- Multi-page support for long breakdowns
-- Professional formatting and layout
+### Self-serve packages
 
-### CSV Export
-- Exports cost details in CSV format
-- Includes all breakdown sections
-- Properly formatted for spreadsheet applications
-- Handles special characters and formatting
+Since Aug 29, 2025, Agora sells self-serve packages in *standard minutes*:
 
-## Contributing
+- Interactive: audio 1, HD 4, Full HD 9, 2K 16, 2K+ 36.
+- Broadcast audience: 0.57, 2, 4.57, 8, 18.
+- Overage: $0.99 per 1,000 standard minutes.
 
-Feel free to open issues for bugs or feature requests. Pull requests are welcome!
+The package panel compares list pay-as-you-go RTC cost against each package. It ignores negotiated discounts and covers RTC only.
 
-### Development Notes
-- All calculations are performed client-side using JavaScript
-- Discount configurations are persisted in browser localStorage
-- The calculator supports both simple and advanced discount modes
-- Export functionality requires internet connection for library loading
+## Project layout
 
----
+```
+index.html            UI markup
+style.css             Styles (tier colors defined as CSS variables)
+pricing.js            ALL prices and the calculation engine (no DOM)
+app.js                UI: data binding, rendering, popups, saved quotes, export, share links
+test/pricing.test.js  Engine tests: node test/pricing.test.js
+```
 
-Enjoy using the Agora SDK Pricing Calculator! For official pricing information, please refer to [Agora's official documentation](https://docs.agora.io/en/Interactive%20Broadcast/billing_rtc).
+### Updating prices
+
+Edit the `PRICING` object at the top of `pricing.js` and update `verified`. Every screen, export and test reads from it. Run `node test/pricing.test.js` afterwards. Some tests assert current list prices, so update them in the same change.
+
+### Not modeled (intentionally)
+
+- Free monthly minutes.
+- Conversational AI Engine.
+- Media Push / Media Pull / Cloud Transcoder.
+- Extensions that are free or billed at RTC rates (Virtual Background, AI Echo Cancellation, Super Resolution, Beauty, Server Gateway, App Builder).

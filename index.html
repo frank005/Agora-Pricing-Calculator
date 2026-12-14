@@ -1,1001 +1,285 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <title>Agora SDK Pricing Calculator</title>
-        <link
-            href="https://fonts.googleapis.com/css?family=Roboto:400,500&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="style.css" />
-    </head>
-    <body>
-        <div class="calculator-container">
-            <h2>Agora SDK Pricing Calculator</h2>
-            <div class="form-group">
-                <button class="add-host-btn" onclick="addHost()">
-                    Add Host
-                </button>
-                <div class="hosts-container" id="hosts-container"></div>
-            </div>
-            <div
-                class="form-group"
-                style="display: flex; align-items: center; gap: 10px"
-            >
-                <label for="audience" style="flex: 1"
-                    >Number of Audience Members:</label
-                >
-                <input
-                    type="number"
-                    id="audience"
-                    placeholder="Enter number of audience members"
-                    min="0"
-                    class="text-input"
-                    style="flex: 1"
-                />
-                <input
-                    type="checkbox"
-                    id="bs-audience"
-                    style="margin-left: 10px"
-                />
-                <label for="bs-audience" style="margin: 0; font-size: 13px"
-                    >Broadcast Streaming</label
-                >
-            </div>
-            <div class="form-group">
-                <label for="duration">Duration (in minutes):</label>
-                <input
-                    type="number"
-                    id="duration"
-                    placeholder="Enter duration in minutes"
-                    min="1"
-                    class="text-input"
-                />
-            </div>
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agora SDK Pricing Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <h1>Agora SDK Pricing Calculator</h1>
+        <p class="subtitle">Unofficial estimate based on Agora list prices · last verified <span id="verified-date"></span></p>
+    </header>
 
-            <!-- Participant Screen Share Checkbox with Resolution -->
-            <div class="form-group checkbox-container">
-                <input
-                    type="checkbox"
-                    id="screenshare"
-                    onchange="toggleParticipantResolution()"
-                />
-                <label for="screenshare">Enable Screenshare</label>
-                <select id="participant-resolution" style="display: none">
-                    <option value="120p">120p</option>
-                    <option value="360p">360p</option>
-                    <option value="480p">480p</option>
-                    <option value="540p">540p</option>
-                    <option value="720p">720p</option>
-                    <option value="1080p">1080p</option>
-                    <option value="4k">4K</option>
-                </select>
-            </div>
-
-            <!-- AINS Checkbox -->
-            <div class="form-group checkbox-container">
-                <input type="checkbox" id="ains" />
-                <label for="ains">Enable AINS (Additional Cost)</label>
-            </div>
-
-            <!-- Cloud Recording Checkbox -->
-            <div class="form-group checkbox-container">
-                <input type="checkbox" id="cloudrecording" />
-                <label for="cloudrecording">Enable Cloud Recording</label>
-            </div>
-
-            <!-- Web Page Recording Checkbox with Resolution -->
-            <div class="form-group checkbox-container">
-                <input
-                    type="checkbox"
-                    id="webrecording"
-                    onchange="toggleWebResolution()"
-                />
-                <label for="webrecording">Enable Web Page Recording</label>
-                <select id="web-resolution" style="display: none">
-                    <option value="720p">720p</option>
-                    <option value="1080p">1080p</option>
-                </select>
-            </div>
-
-            <!-- Real-Time Speech-To-Text Checkbox and # Languages Inline -->
-            <div
-                class="form-group checkbox-container"
-                style="align-items: center; display: flex"
-            >
-                <input
-                    type="checkbox"
-                    id="transcription"
-                    onchange="toggleTranslationOption(); toggleTranscriptionLanguages();"
-                />
-                <label
-                    for="transcription"
-                    style="
-                        min-width: 220px;
-                        height: 34px;
-                        vertical-align: middle;
-                        line-height: 34px;
-                    "
-                    >Enable Real-Time Speech-To-Text</label
-                >
-                <div
-                    id="transcription-languages-container"
-                    style="
-                        display: none;
-                        margin-left: 10px;
-                        display: flex;
-                        align-items: center;
-                        gap: 5px;
-                        font-size: 14px;
-                    "
-                >
-                    <label
-                        for="transcription-languages"
-                        style="
-                            margin: 0;
-                            font-size: 14px;
-                            min-width: 90px;
-                            line-height: 34px;
-                            vertical-align: middle;
-                        "
-                        ># Languages:</label
-                    >
-                    <input
-                        type="number"
-                        id="transcription-languages"
-                        min="1"
-                        value="1"
-                        class="text-input"
-                        style="
-                            width: 45px;
-                            height: 26px;
-                            font-size: 14px;
-                            padding: 2px 6px;
-                            min-width: 45px;
-                        "
-                    />
+    <div class="layout">
+        <!-- ================= INPUTS ================= -->
+        <main class="inputs">
+            <section class="card">
+                <div class="card-head">
+                    <h2>Customer quote</h2>
+                    <button type="button" class="link-btn" id="new-quote-btn">New quote</button>
                 </div>
-            </div>
-            <!-- Translation Checkbox and # Translation Languages Inline -->
-            <div
-                class="form-group checkbox-container"
-                id="translation-container"
-                style="
-                    display: none;
-                    align-items: center;
-                    display: flex;
-                    margin-left: 24px;
-                "
-            >
-                <input
-                    type="checkbox"
-                    id="translation"
-                    onchange="toggleTranslationLanguages();"
-                />
-                <label
-                    for="translation"
-                    style="
-                        min-width: 220px;
-                        height: 34px;
-                        vertical-align: middle;
-                        line-height: 34px;
-                    "
-                    >Enable Translation (Additional Cost)</label
-                >
-                <div
-                    id="translation-languages-container"
-                    style="
-                        display: none;
-                        margin-left: 10px;
-                        display: flex;
-                        align-items: center;
-                        gap: 5px;
-                        font-size: 14px;
-                        line-height: 34px;
-                    "
-                >
-                    <label
-                        for="translation-languages"
-                        style="margin: 0; font-size: 14px; min-width: 140px"
-                        ># Translation Languages:</label
-                    >
-                    <input
-                        type="number"
-                        id="translation-languages"
-                        min="1"
-                        value="1"
-                        class="text-input"
-                        style="
-                            width: 45px;
-                            height: 26px;
-                            font-size: 14px;
-                            padding: 2px 6px;
-                            min-width: 45px;
-                        "
-                    />
+                <div class="quote-row">
+                    <input type="text" data-bind="customer" placeholder="Customer name" aria-label="Customer name" maxlength="80" />
+                    <button type="button" class="btn-small" id="save-quote-btn">Save quote</button>
                 </div>
-            </div>
-            <div
-                style="
-                    margin-bottom: 10px;
-                    /* margin-top: -10px; */
-                    margin-top: 10px;
-                    font-size: 13px;
-                    color: #b83232;
-                    background: #fff5f5;
-                    border-left: 4px solid #b83232;
-                    padding: 8px 12px;
-                    border-radius: 6px;
-                "
-            >
-                <strong>Note:</strong> STT and Translation costs are calculated
-                for all host minutes. Only unpublishing the audio stream (which
-                includes calling setMuted/setEnabled) will stop minutes from
-                counting towards cost. This calculator does not account for the
-                cost of muting a host.
-            </div>
-
-            <!-- Discount Fields -->
-            <div class="form-group" style="display: flex; gap: 15px">
-                <div style="flex: 1">
-                    <label for="rtc-discount">RTC/AINS Discount (%):</label>
-                    <input
-                        type="number"
-                        id="rtc-discount"
-                        placeholder="RTC/AINS %"
-                        min="0"
-                        max="100"
-                        class="text-input"
-                        onchange="updateTierDiscounts()"
-                    />
+                <div class="quote-row" id="saved-quotes-row">
+                    <select id="saved-quotes" aria-label="Saved quotes"></select>
+                    <button type="button" class="icon-btn" id="delete-quote-btn" aria-label="Delete selected quote" title="Delete selected quote">×</button>
                 </div>
-                <div style="flex: 1">
-                    <label for="recording-discount"
-                        >Recording Discount (%):</label
-                    >
-                    <input
-                        type="number"
-                        id="recording-discount"
-                        placeholder="Recording %"
-                        min="0"
-                        max="100"
-                        class="text-input"
-                    />
+                <p class="help quote-status" id="quote-status"></p>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2>Quick start</h2>
+                    <button type="button" class="link-btn" id="reset-btn">Reset scenario</button>
                 </div>
-            </div>
+                <div class="presets" id="presets"></div>
+            </section>
 
-            <!-- Advanced Discount Controls -->
-            <div class="form-group checkbox-container">
-                <input
-                    type="checkbox"
-                    id="advanced-discounts"
-                    onchange="toggleAdvancedDiscounts()"
-                />
-                <label for="advanced-discounts"
-                    >Enable Advanced Discount Controls</label
-                >
-                <button
-                    type="button"
-                    class="advanced-discounts-btn"
-                    onclick="openAdvancedDiscounts()"
-                    style="
-                        margin-left: 10px;
-                        background: #667eea;
-                        color: white;
-                        border: none;
-                        padding: 5px 10px;
-                        border-radius: 4px;
-                        font-size: 12px;
-                        cursor: pointer;
-                    "
-                >
-                    Configure
-                </button>
-            </div>
+            <section class="card">
+                <h2>Session</h2>
+                <div class="grid-2">
+                    <label class="field">
+                        <span>Duration per session (minutes)</span>
+                        <input type="number" min="0" data-bind="duration" />
+                    </label>
+                    <label class="field">
+                        <span>Sessions per month</span>
+                        <input type="number" min="1" data-bind="sessions" />
+                    </label>
+                </div>
+            </section>
 
-            <button class="button" onclick="calculatePricing()">
-                Calculate
-            </button>
-            <div style="display: flex; gap: 10px">
-                <button
-                    class="button"
-                    onclick="showDetails()"
-                    style="background: #48bb78; font-size: 16px; flex: 1"
-                >
-                    Show Cost Details
-                </button>
-                <button
-                    class="button"
-                    onclick="showAudienceBreakdown()"
-                    style="background: #48bb78; font-size: 16px; flex: 1"
-                >
-                    Show Tier Breakdown
-                </button>
-            </div>
-            <div class="result" id="result"></div>
-            <div
-                style="
-                    margin-bottom: 10px;
-                    margin-top: -10px;
-                    font-size: 13px;
-                    color: #b83232;
-                    background: #fff5f5;
-                    border-left: 4px solid #b83232;
-                    padding: 8px 12px;
-                    border-radius: 6px;
-                "
-            >
-                <strong>Disclaimer:</strong> This is not an official calculator
-                and may provide incorrect estimates.
-            </div>
+            <section class="card">
+                <div class="card-head">
+                    <h2>Hosts <span class="count" id="host-count"></span></h2>
+                    <button type="button" class="btn-small" id="add-host-btn">+ Add host</button>
+                </div>
+                <p class="help">Each host publishes video and subscribes to every other host. The tier badge shows what each host is billed at.</p>
+                <div id="hosts-container" class="hosts"></div>
+
+                <div class="option-row">
+                    <label class="check"><input type="checkbox" data-bind="screenshare" /> Screen share (shared by Host 1)</label>
+                    <select data-bind="screenshareRes" data-show="screenshare" class="res-select"></select>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Audience</h2>
+                <label class="field">
+                    <span>Audience members (concurrent viewers)</span>
+                    <input type="number" min="0" data-bind="audience" />
+                </label>
+                <div class="segmented" role="radiogroup" aria-label="Audience pricing mode">
+                    <label><input type="radio" name="audienceMode" value="ils" data-bind="audienceMode" />
+                        <span><strong>Interactive Live Streaming</strong><small>Ultra-low latency · standard RTC rates</small></span></label>
+                    <label><input type="radio" name="audienceMode" value="bs" data-bind="audienceMode" />
+                        <span><strong>Broadcast Streaming</strong><small>Low latency · audience-only rates</small></span></label>
+                </div>
+                <div class="option-row">
+                    <label class="field inline">
+                        <span>Low-quality (dual) stream</span>
+                        <select data-bind="lowStream">
+                            <option value="none">Not used: everyone receives full resolution</option>
+                            <option value="audience">Audience receives low stream</option>
+                            <option value="all">Hosts &amp; audience receive low stream</option>
+                        </select>
+                    </label>
+                    <label class="field inline" data-show="lowStream!=none">
+                        <span>Low stream resolution</span>
+                        <select data-bind="lowStreamRes" class="res-select"></select>
+                    </label>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Add-ons</h2>
+                <div class="addon">
+                    <label class="check"><input type="checkbox" data-bind="ains" /> AI Noise Suppression <span class="price-tag" data-price="ains"></span></label>
+                </div>
+                <div class="addon">
+                    <label class="check"><input type="checkbox" data-bind="cloudRecording" /> Cloud Recording <span class="price-tag">tiered by recorded resolution</span></label>
+                </div>
+                <div class="addon">
+                    <label class="check"><input type="checkbox" data-bind="webRecording" /> Web Page Recording</label>
+                    <select data-bind="webRes" data-show="webRecording">
+                        <option value="720p">720p (HD)</option>
+                        <option value="1080p">1080p (Full HD)</option>
+                    </select>
+                </div>
+                <div class="addon">
+                    <label class="check"><input type="checkbox" data-bind="stt" /> Real-Time Speech-to-Text <span class="price-tag" data-price="stt"></span></label>
+                    <div class="sub-options" data-show="stt">
+                        <label class="field inline small"><span>Source languages</span><input type="number" min="1" data-bind="sttLanguages" /></label>
+                        <label class="field inline small"><span>Host audio unmuted (% of session)</span><input type="number" min="0" max="100" data-bind="sttUnmutedPct" /></label>
+                        <label class="check"><input type="checkbox" data-bind="translation" /> Translation <span class="price-tag" data-price="translation"></span></label>
+                        <label class="field inline small" data-show="translation"><span>Target languages</span><input type="number" min="1" data-bind="translationLanguages" /></label>
+                        <p class="help">STT bills every minute a host's audio is published, <strong>including silence</strong>. Only muting or unpublishing the audio stream (setMuted / setEnabled(false)) stops billing. Leave this at 100% unless hosts mute when they aren't talking. 2+ source languages add language identification.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <h2>Discounts</h2>
+                    <button type="button" class="btn-small" id="open-advanced-btn">Advanced…</button>
+                </div>
+                <div class="grid-3">
+                    <label class="field"><span>RTC &amp; AINS (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
+                    <label class="field"><span>Recording (%)</span><input type="number" min="0" max="100" data-bind="discounts.recording" data-disable="adv.enabled&&adv.recordingEnabled" /></label>
+                    <label class="field"><span>STT &amp; Translation (%)</span><input type="number" min="0" max="100" data-bind="discounts.services" data-disable="adv.enabled" /></label>
+                </div>
+                <div class="advanced-status" data-show="adv.enabled">
+                    Advanced discounts are on<span data-show="adv.rtcTiered"> · volume tiers active</span>.
+                    <button type="button" class="link-btn" id="disable-advanced-btn">Turn off</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= RESULTS ================= -->
+        <aside class="results">
+            <section class="card sticky">
+                <div class="period-toggle" role="tablist" aria-label="Period">
+                    <button type="button" data-period="session" class="active">Per session</button>
+                    <button type="button" data-period="month">Per month</button>
+                    <button type="button" data-period="year">Per year</button>
+                </div>
+
+                <div class="hero">
+                    <div class="hero-label" id="hero-label">Estimated cost per session</div>
+                    <div class="hero-amount" id="hero-amount">$0.00</div>
+                    <div class="hero-sub" id="hero-sub"></div>
+                </div>
+                <div class="mini-totals" id="mini-totals"></div>
+
+                <table class="line-items">
+                    <thead><tr><th>Item</th><th class="num">Cost</th></tr></thead>
+                    <tbody id="line-items"></tbody>
+                </table>
+                <div class="legend" id="tier-legend"></div>
+
+                <div id="comparison"></div>
+
+                <details class="packages" id="packages">
+                    <summary>Self-serve package comparison</summary>
+                    <div id="packages-body"></div>
+                </details>
+
+                <div class="actions">
+                    <button type="button" class="btn" id="details-btn">Cost details</button>
+                    <button type="button" class="btn" id="tiers-btn">Tier breakdown</button>
+                    <button type="button" class="btn ghost" id="share-btn">Copy share link</button>
+                    <button type="button" class="btn ghost" id="csv-btn">Export CSV</button>
+                    <button type="button" class="btn ghost" id="pdf-btn">Export PDF</button>
+                </div>
+
+                <p class="disclaimer">
+                    <strong>Disclaimer:</strong> Not an official Agora calculator. Free monthly minutes are not deducted.
+                    Check quotes against <a id="source-link" target="_blank" rel="noopener">Agora's pricing</a>.
+                </p>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<!-- ================= COST DETAILS ================= -->
+<div id="details-popup" class="popup-overlay" hidden>
+    <div class="popup-content wide" role="dialog" aria-modal="true" aria-labelledby="details-title">
+        <div class="popup-header">
+            <h3 id="details-title">Detailed cost breakdown<span id="details-customer"></span></h3>
+            <button type="button" class="close-btn" data-close aria-label="Close">&times;</button>
         </div>
+        <div id="details-content" class="popup-body"></div>
+        <div class="popup-footer">
+            <button type="button" class="btn ghost" id="details-csv-btn">Export CSV</button>
+            <button type="button" class="btn" id="details-pdf-btn">Export PDF</button>
+        </div>
+    </div>
+</div>
 
-        <!-- Details Popup -->
-        <div id="detailsPopup" class="popup-overlay" style="display: none">
-            <div class="popup-content">
-                <div class="popup-header">
-                    <h3>Detailed Cost Breakdown</h3>
-                    <button class="close-btn" onclick="closeDetails()">
-                        &times;
-                    </button>
+<!-- ================= TIER BREAKDOWN ================= -->
+<div id="tiers-popup" class="popup-overlay" hidden>
+    <div class="popup-content" role="dialog" aria-modal="true" aria-labelledby="tiers-title">
+        <div class="popup-header">
+            <h3 id="tiers-title">Resolution tier breakdown</h3>
+            <button type="button" class="close-btn" data-close aria-label="Close">&times;</button>
+        </div>
+        <div id="tiers-content" class="popup-body"></div>
+    </div>
+</div>
+
+<!-- ================= ADVANCED DISCOUNTS ================= -->
+<div id="advanced-popup" class="popup-overlay" hidden>
+    <div class="popup-content wide" role="dialog" aria-modal="true" aria-labelledby="advanced-title">
+        <div class="popup-header">
+            <h3 id="advanced-title">Advanced discount controls</h3>
+            <button type="button" class="close-btn" data-close aria-label="Close">&times;</button>
+        </div>
+        <div class="popup-body">
+            <label class="check big"><input type="checkbox" data-bind="adv.enabled" /> Use advanced discounts (replaces the simple RTC and STT discount fields)</label>
+
+            <div data-show="adv.enabled">
+                <div class="discount-section">
+                    <h4>Master discount</h4>
+                    <div class="inline-row">
+                        <input type="number" min="0" max="100" id="master-discount" data-bind="adv.master" class="narrow" />
+                        <button type="button" class="btn-small" id="apply-master-btn">Apply to every RTC, Broadcast &amp; volume-tier field</button>
+                    </div>
                 </div>
-                <div id="detailsContent" class="popup-body">
-                    <!-- Content will be populated by JavaScript -->
+
+                <div class="discount-section">
+                    <h4>Per-resolution discounts (%)</h4>
+                    <p class="help">Applied to each user's aggregate-resolution tier.</p>
+                    <table class="grid-table" id="flat-discount-table">
+                        <thead><tr><th>Tier</th><th>Interactive (RTC)</th><th>Broadcast audience</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
-                <div style="text-align: right; padding: 20px">
-                    <button
-                        id="export-pdf-btn"
-                        class="button"
-                        style="
-                            background: #4a5568;
-                            color: #fff;
-                            width: auto;
-                            padding: 10px 20px;
-                            font-size: 15px;
-                        "
-                    >
-                        Export to PDF
-                    </button>
-                    <button
-                        id="export-csv-btn"
-                        class="button"
-                        style="
-                            background: #2b6cb0;
-                            color: #fff;
-                            width: auto;
-                            padding: 10px 20px;
-                            font-size: 15px;
-                            margin-left: 10px;
-                        "
-                    >
-                        Export to CSV
-                    </button>
+
+                <div class="discount-section">
+                    <h4>Volume tiers</h4>
+                    <p class="help">Monthly minutes are pooled across every user billed at the same resolution tier (sessions per month × duration × users), then split into the volume tiers below. This replaces the per-resolution discounts for that product.</p>
+                    <label class="check"><input type="checkbox" data-bind="adv.rtcTiered" /> Use volume tiers for Interactive Live Streaming</label>
+                    <div data-show="adv.rtcTiered" id="rtc-tier-editor" class="tier-editor" data-pool="rtc"></div>
+                    <label class="check" data-show="audienceMode=bs"><input type="checkbox" data-bind="adv.bsTiered" /> Use volume tiers for Broadcast Streaming audience</label>
+                    <div data-show="adv.bsTiered&&audienceMode=bs" id="bs-tier-editor" class="tier-editor" data-pool="bs"></div>
+                </div>
+
+                <div class="discount-section">
+                    <h4>Add-on services (%)</h4>
+                    <div class="grid-3">
+                        <label class="field"><span>AINS</span><input type="number" min="0" max="100" data-bind="adv.ains" /></label>
+                        <label class="field"><span>Speech-to-Text</span><input type="number" min="0" max="100" data-bind="adv.transcription" /></label>
+                        <label class="field"><span>Translation</span><input type="number" min="0" max="100" data-bind="adv.translation" /></label>
+                    </div>
+                </div>
+
+                <div class="discount-section">
+                    <h4>Recording (%)</h4>
+                    <label class="check"><input type="checkbox" data-bind="adv.recordingEnabled" /> Per-tier recording discounts (otherwise the simple Recording % is used)</label>
+                    <table class="grid-table" id="recording-discount-table" data-show="adv.recordingEnabled">
+                        <thead><tr><th>Product</th><th>Tier</th><th>Base</th><th>Discount</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
         </div>
-
-        <!-- Audience Breakdown Popup -->
-        <div id="audiencePopup" class="popup-overlay" style="display: none">
-            <div class="popup-content">
-                <div class="popup-header">
-                    <h3>Audience Tier Breakdown</h3>
-                    <button
-                        class="close-btn"
-                        onclick="closeAudienceBreakdown()"
-                    >
-                        &times;
-                    </button>
-                </div>
-                <div id="audienceContent" class="popup-body">
-                    <!-- Content will be populated by JavaScript -->
-                </div>
-            </div>
+        <div class="popup-footer">
+            <button type="button" class="btn" data-close>Done</button>
         </div>
+    </div>
+</div>
 
-        <!-- Advanced Discounts Popup -->
-        <div
-            id="advancedDiscountsPopup"
-            class="popup-overlay"
-            style="display: none"
-        >
-            <div class="popup-content">
-                <div class="popup-header">
-                    <h3>Advanced Discount Controls</h3>
-                    <button
-                        class="close-btn"
-                        onclick="closeAdvancedDiscounts()"
-                    >
-                        &times;
-                    </button>
-                </div>
-                <div class="popup-body">
-                    <!-- Interactive Live Streaming Section -->
-                    <div class="discount-section">
-                        <h4>Interactive Live Streaming (RTC)</h4>
-                        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">
-                            Configure discounts for hosts and interactive audience members.
-                        </p>
-                        
-                        <!-- Master Discount -->
-                        <div class="subsection">
-                            <h5>Master Discount</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set a master discount that will be applied to all RTC tiers by default.
-                            </p>
-                            <div class="tier-discount-item">
-                                <label for="master-discount">Master Discount (%):</label>
-                                <input
-                                    type="number"
-                                    id="master-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                    onchange="updateTierDiscounts()"
-                                />
-                                <span class="tier-info">Applied to all RTC tiers by default</span>
-                            </div>
-                        </div>
+<button type="button" class="mobile-total" id="mobile-total"><span id="mobile-total-label">Per session</span><strong id="mobile-total-amount">$0.00</strong></button>
 
-                        <!-- Tiered Discount Structure -->
-                        <div class="subsection">
-                            <h5>Tiered Discount Structure</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Configure volume-based discounts for different usage tiers.
-                            </p>
-                            <div class="tier-discount-item">
-                                <input
-                                    type="checkbox"
-                                    id="use-tiered-discounts"
-                                    onchange="toggleTieredDiscounts()"
-                                />
-                                <label for="use-tiered-discounts">Use Advanced Tiered Discounts</label>
-                            </div>
-                            <div id="tiered-discount-fields" style="display: none;">
-                                <div class="tier-discount-item">
-                                    <label for="sessions-per-month"># of Sessions per Month:</label>
-                                    <input type="number" id="sessions-per-month" min="1" value="1" class="text-input" style="width: 100px;" />
-                                </div>
-                                <div style="margin-top: 15px;">
-                                    <table class="tier-table" style="width: 100%; margin-bottom: 15px;">
-                                        <thead>
-                                            <tr>
-                                                <th>Tier</th>
-                                                <th>From (k min)</th>
-                                                <th>To (k min)</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tier-table-body">
-                                            <!-- Tier rows will be dynamically generated by JS -->
-                                        </tbody>
-                                    </table>
-                                    <button type="button" class="button" id="add-tier-btn">Add Tier</button>
-                                </div>
-                                <div style="margin-top: 25px;">
-                                    <div style="font-weight: bold; margin-bottom: 8px;">Discounts per Resolution Tier</div>
-                                    <table class="tier-table" id="resolution-discount-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Resolution</th>
-                                                <!-- Tier headers dynamically generated by JS -->
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr data-res="audio">
-                                                <td>Audio Only</td>
-                                                <!-- Discount inputs dynamically generated by JS -->
-                                            </tr>
-                                            <tr data-res="hd">
-                                                <td>HD Video</td>
-                                            </tr>
-                                            <tr data-res="fullhd">
-                                                <td>Full HD Video</td>
-                                            </tr>
-                                            <tr data-res="2k">
-                                                <td>2K Video</td>
-                                            </tr>
-                                            <tr data-res="2kplus">
-                                                <td>2K+ Video</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+<div id="toast" class="toast" hidden></div>
 
-                        <!-- Individual Resolution Discounts -->
-                        <div class="subsection" id="simple-discount-fields">
-                            <h5>Individual Resolution Discounts</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set flat discounts for each resolution tier (used when advanced tiered discounts are disabled).
-                            </p>
-                            <div class="tier-discount-item">
-                                <label for="audio-discount">Audio Only:</label>
-                                <input
-                                    type="number"
-                                    id="audio-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $0.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="hd-discount">HD Video:</label>
-                                <input
-                                    type="number"
-                                    id="hd-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $3.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="fullhd-discount">Full HD Video:</label>
-                                <input
-                                    type="number"
-                                    id="fullhd-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $8.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="2k-discount">2K Video:</label>
-                                <input
-                                    type="number"
-                                    id="2k-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $15.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="2kplus-discount">2K+ Video:</label>
-                                <input
-                                    type="number"
-                                    id="2kplus-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $35.99/1,000 min</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Broadcast Streaming Section -->
-                    <div id="bs-discount-section" class="discount-section">
-                        <h4>Broadcast Streaming</h4>
-                        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">
-                            Configure discounts for broadcast streaming audience members.
-                        </p>
-                        
-                        <!-- BS Tiered Discount Structure -->
-                        <div class="subsection" id="bs-tiered-discount-section" style="display:none;">
-                            <h5>Tiered Discount Structure</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Configure volume-based discounts for broadcast streaming usage tiers.
-                            </p>
-                            <div class="tier-discount-item">
-                                <input
-                                    type="checkbox"
-                                    id="use-bs-tiered-discounts"
-                                    onchange="toggleBSTieredDiscounts()"
-                                />
-                                <label for="use-bs-tiered-discounts">Use Advanced Tiered Discounts</label>
-                            </div>
-                            <div id="bs-tiered-discount-fields" style="display: none;">
-                                <div style="margin-top: 15px;">
-                                    <table class="tier-table" style="width: 100%; margin-bottom: 15px;">
-                                        <thead>
-                                            <tr>
-                                                <th>Tier</th>
-                                                <th>From (k min)</th>
-                                                <th>To (k min)</th>
-                                                <th></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="bs-tier-table-body">
-                                            <!-- BS Tier rows will be dynamically generated by JS -->
-                                        </tbody>
-                                    </table>
-                                    <button type="button" class="button" id="add-bs-tier-btn">Add Tier</button>
-                                </div>
-                                <div style="margin-top: 25px;">
-                                    <div style="font-weight: bold; margin-bottom: 8px;">Discounts per Resolution Tier</div>
-                                    <table class="tier-table" id="bs-resolution-discount-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Resolution</th>
-                                                <!-- BS Tier headers dynamically generated by JS -->
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr data-res="audio">
-                                                <td>Audio Only</td>
-                                                <!-- Discount inputs dynamically generated by JS -->
-                                            </tr>
-                                            <tr data-res="hd">
-                                                <td>HD Video</td>
-                                            </tr>
-                                            <tr data-res="fullhd">
-                                                <td>Full HD Video</td>
-                                            </tr>
-                                            <tr data-res="2k">
-                                                <td>2K Video</td>
-                                            </tr>
-                                            <tr data-res="2kplus">
-                                                <td>2K+ Video</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- BS Individual Resolution Discounts -->
-                        <div class="subsection" id="bs-simple-discount-fields">
-                            <h5>Individual Resolution Discounts</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set flat discounts for broadcast streaming resolution tiers (used when advanced tiered discounts are disabled).
-                            </p>
-                            <div class="tier-discount-item">
-                                <label for="bs-audio-discount">Audio Only:</label>
-                                <input
-                                    type="number"
-                                    id="bs-audio-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $0.59/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="bs-hd-discount">HD Video:</label>
-                                <input
-                                    type="number"
-                                    id="bs-hd-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $1.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="bs-fullhd-discount">Full HD Video:</label>
-                                <input
-                                    type="number"
-                                    id="bs-fullhd-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $4.59/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="bs-2k-discount">2K Video:</label>
-                                <input
-                                    type="number"
-                                    id="bs-2k-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $7.99/1,000 min</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="bs-2kplus-discount">2K+ Video:</label>
-                                <input
-                                    type="number"
-                                    id="bs-2kplus-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $17.99/1,000 min</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Additional Services Section -->
-                    <div class="discount-section">
-                        <h4>Additional Services</h4>
-                        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">
-                            Configure discounts for additional services like AINS, transcription, translation, and recording.
-                        </p>
-
-                        <!-- AINS Discount -->
-                        <div class="subsection">
-                            <h5>AINS (Audio Intelligence Noise Suppression)</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set discount for AINS service.
-                            </p>
-                            <div class="tier-discount-item">
-                                <label for="ains-discount">AINS Discount (%):</label>
-                                <input
-                                    type="number"
-                                    id="ains-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $0.59/1,000 min per host</span>
-                            </div>
-                        </div>
-
-                        <!-- Transcription & Translation Discounts -->
-                        <div class="subsection">
-                            <h5>Transcription & Translation</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set discounts for Real-Time Speech-To-Text and Translation services.
-                            </p>
-                            <div class="tier-discount-item">
-                                <label for="transcription-discount">Transcription Discount (%):</label>
-                                <input
-                                    type="number"
-                                    id="transcription-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $16.99/1,000 min per host</span>
-                            </div>
-                            <div class="tier-discount-item">
-                                <label for="translation-discount">Translation Discount (%):</label>
-                                <input
-                                    type="number"
-                                    id="translation-discount"
-                                    placeholder="0"
-                                    min="0"
-                                    max="100"
-                                    class="text-input"
-                                />
-                                <span class="tier-info">Base: $8.99/1,000 min per host</span>
-                            </div>
-                        </div>
-
-                        <!-- Recording Discounts -->
-                        <div class="subsection">
-                            <h5>Recording Services</h5>
-                            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">
-                                Set discounts for recording services.
-                            </p>
-                            <div class="tier-discount-item">
-                                <input
-                                    type="checkbox"
-                                    id="recording-advanced-discounts"
-                                    onchange="toggleRecordingDiscounts()"
-                                />
-                                <label for="recording-advanced-discounts">Enable Advanced Recording Discounts</label>
-                            </div>
-                            <div id="recording-discount-fields" style="display: none">
-                                <div style="margin-bottom: 10px; font-weight: bold; margin-top: 15px;">
-                                    Cloud Recording Tiers
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="cloud-audio-discount">Audio Only:</label>
-                                    <input
-                                        type="number"
-                                        id="cloud-audio-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $1.49/1,000 min</span>
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="cloud-hd-discount">HD Video:</label>
-                                    <input
-                                        type="number"
-                                        id="cloud-hd-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $5.99/1,000 min</span>
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="cloud-fullhd-discount">Full HD Video:</label>
-                                    <input
-                                        type="number"
-                                        id="cloud-fullhd-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $13.49/1,000 min</span>
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="cloud-2k-discount">2K Video:</label>
-                                    <input
-                                        type="number"
-                                        id="cloud-2k-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $23.99/1,000 min</span>
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="cloud-2kplus-discount">2K+ Video:</label>
-                                    <input
-                                        type="number"
-                                        id="cloud-2kplus-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $53.99/1,000 min</span>
-                                </div>
-                                <div style="margin-bottom: 10px; font-weight: bold; margin-top: 20px;">
-                                    Web Page Recording Tiers
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="web-hd-discount">HD (720p):</label>
-                                    <input
-                                        type="number"
-                                        id="web-hd-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $14/1,000 min</span>
-                                </div>
-                                <div class="tier-discount-item">
-                                    <label for="web-fullhd-discount">Full HD (1080p):</label>
-                                    <input
-                                        type="number"
-                                        id="web-fullhd-discount"
-                                        placeholder="0"
-                                        min="0"
-                                        max="100"
-                                        class="text-input"
-                                    />
-                                    <span class="tier-info">Base: $28/1,000 min</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="text-align: center; margin-top: 30px">
-                        <button
-                            class="button"
-                            onclick="saveAdvancedDiscounts()"
-                        >
-                            Save Discounts
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <script src="script.js"></script>
-        <script>
-            function updateBSDiscountSection() {
-                var bsSection = document.getElementById("bs-discount-section");
-                var bsAudience = document.getElementById("bs-audience");
-                if (bsSection && bsAudience) {
-                    bsSection.style.display = bsAudience.checked ? "" : "none";
-                }
-            }
-            function updateBSTieredDiscountSection() {
-                var bsSection = document.getElementById("bs-tiered-discount-section");
-                var bsAudience = document.getElementById("bs-audience");
-                if (bsSection && bsAudience) {
-                    bsSection.style.display = bsAudience.checked ? "" : "none";
-                }
-            }
-            function toggleTranslationOption() {
-                var transcription = document.getElementById("transcription");
-                var translationContainer = document.getElementById(
-                    "translation-container",
-                );
-                if (transcription && translationContainer) {
-                    translationContainer.style.display = transcription.checked
-                        ? ""
-                        : "none";
-                }
-            }
-            function toggleTranscriptionLanguages() {
-                var transcription = document.getElementById("transcription");
-                var transcriptionLanguagesContainer = document.getElementById(
-                    "transcription-languages-container",
-                );
-                if (transcriptionLanguagesContainer && transcription) {
-                    transcriptionLanguagesContainer.style.display =
-                        transcription.checked ? "" : "none";
-                }
-            }
-            function toggleTranslationLanguages() {
-                var translation = document.getElementById("translation");
-                var translationLanguagesContainer = document.getElementById(
-                    "translation-languages-container",
-                );
-                if (translationLanguagesContainer && translation) {
-                    translationLanguagesContainer.style.display =
-                        translation.checked ? "" : "none";
-                }
-            }
-            function toggleTieredDiscounts() {
-                var tieredDiscountsCheckbox = document.getElementById("use-tiered-discounts");
-                var tieredDiscountFields = document.getElementById("tiered-discount-fields");
-                var simpleDiscountFields = document.getElementById("simple-discount-fields");
-
-                if (tieredDiscountsCheckbox && tieredDiscountFields && simpleDiscountFields) {
-                    tieredDiscountFields.style.display = tieredDiscountsCheckbox.checked ? "" : "none";
-                    simpleDiscountFields.style.display = tieredDiscountsCheckbox.checked ? "none" : "";
-                }
-            }
-            function toggleBSTieredDiscounts() {
-                var bsTieredDiscountsCheckbox = document.getElementById("use-bs-tiered-discounts");
-                var bsTieredDiscountFields = document.getElementById("bs-tiered-discount-fields");
-                var bsSimpleDiscountFields = document.getElementById("bs-simple-discount-fields");
-
-                if (bsTieredDiscountsCheckbox && bsTieredDiscountFields && bsSimpleDiscountFields) {
-                    bsTieredDiscountFields.style.display = bsTieredDiscountsCheckbox.checked ? "" : "none";
-                    bsSimpleDiscountFields.style.display = bsTieredDiscountsCheckbox.checked ? "none" : "";
-                }
-            }
-            // Call this when opening the modal
-            if (window.openAdvancedDiscounts) {
-                var origOpen = window.openAdvancedDiscounts;
-                window.openAdvancedDiscounts = function () {
-                    origOpen.apply(this, arguments);
-                    updateBSDiscountSection();
-                    updateBSTieredDiscountSection();
-                    toggleTieredDiscounts(); // Ensure correct state on modal open
-                    toggleBSTieredDiscounts(); // Ensure correct state on modal open
-                };
-            }
-            // Ensure language containers are hidden on page load
-            window.addEventListener("DOMContentLoaded", function () {
-                document.getElementById(
-                    "transcription-languages-container",
-                ).style.display = "none";
-                document.getElementById(
-                    "translation-languages-container",
-                ).style.display = "none";
-                // Hide translation container unless transcription is checked
-                var transcription = document.getElementById("transcription");
-                var translationContainer = document.getElementById(
-                    "translation-container",
-                );
-                if (
-                    translationContainer &&
-                    transcription &&
-                    !transcription.checked
-                ) {
-                    translationContainer.style.display = "none";
-                }
-                // Ensure tiered discount fields are hidden on page load
-                document.getElementById("tiered-discount-fields").style.display = "none";
-                document.getElementById("simple-discount-fields").style.display = "";
-                document.getElementById("bs-tiered-discount-fields").style.display = "none";
-                document.getElementById("bs-simple-discount-fields").style.display = "";
-            });
-        </script>
-    </body>
+<script src="pricing.js"></script>
+<script src="app.js"></script>
+</body>
 </html>
