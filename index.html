@@ -156,10 +156,11 @@
                     <h2>Discounts</h2>
                     <button type="button" class="btn-small" id="open-advanced-btn" data-show="mode=full">Advanced…</button>
                 </div>
-                <div class="grid-3">
-                    <label class="field"><span data-show="mode=full">RTC, AINS &amp; Gateway (%)</span><span data-show="mode=simple">Discount (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
+                <div class="grid-2">
+                    <label class="field"><span data-show="mode=full">RTC &amp; AINS (%)</span><span data-show="mode=simple">Discount (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
                     <label class="field" data-show="mode=full"><span>Recording (%)</span><input type="number" min="0" max="100" data-bind="discounts.recording" data-disable="adv.enabled&&adv.recordingEnabled" /></label>
                     <label class="field" data-show="mode=full"><span>STT &amp; Translation (%)</span><input type="number" min="0" max="100" data-bind="discounts.services" data-disable="adv.enabled" /></label>
+                    <label class="field" data-show="mode=full&&mediaGateway!=none"><span>Media Gateway (%)</span><input type="number" min="0" max="100" data-bind="discounts.mg" data-disable="adv.enabled" /></label>
                 </div>
                 <div class="advanced-status" data-show="mode=full&&adv.enabled">
                     Advanced discounts are on<span data-show="adv.rtcTiered"> · volume tiers active</span>.

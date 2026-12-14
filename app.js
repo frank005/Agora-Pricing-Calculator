@@ -86,7 +86,8 @@
         return Object.assign({}, s, {
             sessions: 1, screenshare: false, lowStream: 'none',
             ains: false, cloudRecording: false, webRecording: false, stt: false, translation: false,
-            discounts: { rtc: s.discounts.rtc, recording: 0, services: 0 },
+            // The single quick-estimate discount applies to Media Gateway too.
+            discounts: { rtc: s.discounts.rtc, recording: 0, services: 0, mg: s.discounts.rtc },
             adv: Object.assign({}, s.adv, { enabled: false })
         });
     }

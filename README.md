@@ -30,7 +30,7 @@ The UI follows the agora.io design system: dark canvas, Agora blue `#00c2ff`, Mi
    - *Broadcast Streaming*: low latency, audience-only rates.
 6. **Low-quality (dual) stream:** optionally bill the audience, or everyone, at the low-stream resolution.
 7. **Add-ons:** AI Noise Suppression, Cloud Recording, Web Page Recording, Real-Time STT (with an "audio unmuted %" input), language identification and translation.
-8. **Discounts:** simple RTC/AINS, Recording and STT/Translation percentages, or **Advanced…** for per-tier discounts and monthly volume tiers.
+8. **Discounts:** simple RTC/AINS, Recording, STT/Translation and Media Gateway (shown when Media Gateway is on) percentages, or **Advanced…** for per-tier discounts and monthly volume tiers.
 
 The results panel shows:
 

@@ -171,9 +171,12 @@ test('Media Gateway feeds recording and STT; low stream does not apply to it', (
     assert.equal(item(m, 'stt').minutes, 1000);                // one audio stream
 });
 
-test('Media Gateway uses the RTC discount (simple) or its own advanced discount', () => {
-    const m = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', discounts: { rtc: 10, recording: 0, services: 0 } });
-    assert.equal(item(m, 'mg').r.session.net, 2.69);
+test('Media Gateway has its own discount (simple and advanced), separate from RTC', () => {
+    const m = P.compute({ ...base, audience: 10, duration: 1000, mediaGateway: 'plain', discounts: { rtc: 10, recording: 0, services: 0, mg: 20 } });
+    assert.equal(item(m, 'mg').r.session.net, 2.39);
+    assert.equal(item(m, 'audience').discountPct.toFixed(0), '10');
+    const none = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', discounts: { rtc: 10, recording: 0, services: 0 } });
+    assert.equal(item(none, 'mg').r.session.net, 2.99);
     const a = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', adv: { enabled: true, mediaGateway: 50 } });
     assert.equal(item(a, 'mg').r.session.net, 1.5);
 });

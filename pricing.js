@@ -130,7 +130,7 @@
         sttUnmutedPct: 100,
         translation: false,
         translationLanguages: 1,
-        discounts: { rtc: 0, recording: 0, services: 0 },
+        discounts: { rtc: 0, recording: 0, services: 0, mg: 0 },
         adv: {
             enabled: false,
             master: 0,
@@ -199,7 +199,7 @@
                 d = !adv ? s.discounts.rtc : (it.pool === 'bs' ? a.bs[it.tierKey] : a.rtc[it.tierKey]);
                 break;
             case 'ains': d = adv ? a.ains : s.discounts.rtc; break;
-            case 'mg': d = adv ? a.mediaGateway : s.discounts.rtc; break;
+            case 'mg': d = adv ? a.mediaGateway : s.discounts.mg; break;
             case 'transcription': d = adv ? a.transcription : s.discounts.services; break;
             case 'translation': d = adv ? a.translation : s.discounts.services; break;
             case 'cloud': d = adv && a.recordingEnabled ? a.cloud[it.tierKey] : s.discounts.recording; break;
