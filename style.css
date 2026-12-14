@@ -90,8 +90,16 @@ a { color: var(--brand); }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .card-head h2 { margin: 0; }
 .count { color: var(--muted); font-weight: 500; }
-.sticky { position: sticky; top: 16px; }
-@media (max-width: 960px) { .sticky { position: static; } }
+/* Results column floats while scrolling the inputs; the card scrolls itself if taller than the screen */
+.results { position: sticky; top: 16px; align-self: start; }
+.results .card { margin-bottom: 0; max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: #383838 transparent; }
+.results .card::-webkit-scrollbar { width: 8px; }
+.results .card::-webkit-scrollbar-thumb { background: #383838; border-radius: 8px; }
+@media (max-width: 960px) {
+    .results { position: static; }
+    .results .card { max-height: none; overflow: visible; }
+}
 
 .help { color: var(--muted); font-size: 12.5px; margin: 4px 0 12px; }
 .help strong { color: var(--ink-soft); }
