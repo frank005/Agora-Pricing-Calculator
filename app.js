@@ -518,6 +518,12 @@
         return hostRows.concat(rows);
     }
 
+    function totalDiscountPct() {
+        const list = model.items.reduce((a, i) => a + i.listMonth, 0);
+        const net = model.items.reduce((a, i) => a + i.netMonth, 0);
+        return list > 0 ? (1 - net / list) * 100 : 0;
+    }
+
     function renderResults() {
         const t = model.totals[period];
         $('#hero-label').textContent = 'Estimated cost ' + PERIOD_LABEL[period];
@@ -525,7 +531,7 @@
         $('#mobile-total-amount').textContent = money(t.net);
         $('#mobile-total-label').textContent = 'Estimated cost ' + PERIOD_LABEL[period] + ' ↓';
         $('#hero-sub').innerHTML = t.discount > 0
-            ? `<span class="strike">${money(t.list)}</span> list · saving ${money(t.discount)} (${pct(t.list ? t.discount / t.list * 100 : 0)})`
+            ? `<span class="strike">${money(t.list)}</span> list · saving ${money(t.discount)} (${pct(totalDiscountPct())})`
             : 'List prices, no discounts applied';
         const sessLabel = model.sessions + ' session' + (model.sessions === 1 ? '' : 's') + '/mo';
         $('#mini-totals').innerHTML = ['session', 'month', 'year'].map(p =>
@@ -539,7 +545,10 @@
                 const net = r.items.reduce((a, i) => a + i.r[period].net, 0);
                 const list = r.items.reduce((a, i) => a + i.r[period].list, 0);
                 const it = r.items[0];
-                const disc = list > 0 ? (1 - net / list) * 100 : 0;
+                // Percentage from unrounded amounts: rounded cents distort it on small rows ($0.15/$0.18 ≠ 15%).
+                const rawList = r.items.reduce((a, i) => a + i.listMonth, 0);
+                const rawNet = r.items.reduce((a, i) => a + i.netMonth, 0);
+                const disc = rawList > 0 && net < list ? (1 - rawNet / rawList) * 100 : 0;
                 return `<tr title="${esc(r.sub)}">
                     <td><div class="li-name">${esc(r.label)} ${it.tierKey ? tierBadge(it.tierKey) : ''}</div>
                         <div class="bar"><span class="bg-${it.tierKey || 'none'}" style="width:${Math.max(1, net / max * 100)}%"></span></div></td>
