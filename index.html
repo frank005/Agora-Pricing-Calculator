@@ -72,12 +72,25 @@
             <section class="card">
                 <div class="card-head">
                     <h2>Hosts <span class="count" id="host-count"></span></h2>
-                    <button type="button" class="btn-small" id="add-host-btn">+ Add host</button>
+                    <button type="button" class="btn-small" id="add-host-btn" data-show="mediaGateway=none">+ Add host</button>
                 </div>
-                <p class="help">Each host publishes video and subscribes to every other host. The tier badge shows what each host is billed at.</p>
-                <div id="hosts-container" class="hosts"></div>
+                <div class="mg-options">
+                    <label class="check"><input type="checkbox" data-mg="plain" /> Media Gateway, no transcoding <span class="price-tag" data-price-mg="video"></span></label>
+                    <label class="check"><input type="checkbox" data-mg="transcode" /> Media Gateway, with transcoding <span class="price-tag" data-price-mg="videoTranscode"></span></label>
+                </div>
+                <div data-show="mediaGateway!=none" class="mg-panel">
+                    <label class="field inline">
+                        <span>Ingested stream resolution</span>
+                        <select data-bind="mgRes" id="mg-res"></select>
+                    </label>
+                    <p class="help">Media Gateway pushes an RTMP/SRT stream (e.g. from OBS or an encoder) into the channel in place of hosts. It's billed at a flat rate from start to stop, whatever the resolution. The audience and recording are still billed at the stream's resolution. Audio-only ingest is <span data-price-mg="audio"></span>.</p>
+                </div>
+                <div data-show="mediaGateway=none">
+                    <p class="help">Each host publishes video and subscribes to every other host. The tier badge shows what each host is billed at.</p>
+                    <div id="hosts-container" class="hosts"></div>
+                </div>
 
-                <div class="option-row" data-show="mode=full">
+                <div class="option-row" data-show="mode=full&&mediaGateway=none">
                     <label class="check"><input type="checkbox" data-bind="screenshare" /> Screen share (shared by Host 1)</label>
                     <select data-bind="screenshareRes" data-show="screenshare" class="res-select"></select>
                 </div>
@@ -95,7 +108,7 @@
                     <label><input type="radio" name="audienceMode" value="bs" data-bind="audienceMode" />
                         <span><strong>Broadcast Streaming</strong><small>Low latency · audience-only rates</small></span></label>
                 </div>
-                <div class="option-row" data-show="mode=full">
+                <div class="option-row" data-show="mode=full&&mediaGateway=none">
                     <label class="field inline">
                         <span>Low-quality (dual) stream</span>
                         <select data-bind="lowStream">
@@ -113,7 +126,7 @@
 
             <section class="card" data-show="mode=full">
                 <h2>Add-ons</h2>
-                <div class="addon">
+                <div class="addon" data-show="mediaGateway=none">
                     <label class="check"><input type="checkbox" data-bind="ains" /> AI Noise Suppression <span class="price-tag" data-price="ains"></span></label>
                 </div>
                 <div class="addon">
@@ -144,7 +157,7 @@
                     <button type="button" class="btn-small" id="open-advanced-btn" data-show="mode=full">Advanced…</button>
                 </div>
                 <div class="grid-3">
-                    <label class="field"><span data-show="mode=full">RTC &amp; AINS (%)</span><span data-show="mode=simple">Discount (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
+                    <label class="field"><span data-show="mode=full">RTC, AINS &amp; Gateway (%)</span><span data-show="mode=simple">Discount (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
                     <label class="field" data-show="mode=full"><span>Recording (%)</span><input type="number" min="0" max="100" data-bind="discounts.recording" data-disable="adv.enabled&&adv.recordingEnabled" /></label>
                     <label class="field" data-show="mode=full"><span>STT &amp; Translation (%)</span><input type="number" min="0" max="100" data-bind="discounts.services" data-disable="adv.enabled" /></label>
                 </div>
@@ -267,8 +280,9 @@
 
                 <div class="discount-section">
                     <h4>Add-on services (%)</h4>
-                    <div class="grid-3">
+                    <div class="grid-2">
                         <label class="field"><span>AINS</span><input type="number" min="0" max="100" data-bind="adv.ains" /></label>
+                        <label class="field"><span>Media Gateway</span><input type="number" min="0" max="100" data-bind="adv.mediaGateway" /></label>
                         <label class="field"><span>Speech-to-Text</span><input type="number" min="0" max="100" data-bind="adv.transcription" /></label>
                         <label class="field"><span>Translation</span><input type="number" min="0" max="100" data-bind="adv.translation" /></label>
                     </div>

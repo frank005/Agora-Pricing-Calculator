@@ -23,6 +23,7 @@ The UI follows the agora.io design system: dark canvas, Agora blue `#00c2ff`, Mi
 1. Pick a **Quick start** preset or set the scenario manually.
 2. **Session:** duration and sessions per month.
 3. **Hosts:** add hosts and choose each one's published resolution. Each host shows its billed tier and aggregate resolution. Hover the pixel count for the calculation.
+   - **Media Gateway** (with or without transcoding) replaces the hosts with one RTMP/SRT stream from an encoder such as OBS. Set the ingested resolution (or audio only); the audience and recording are billed at that resolution. While it's checked, hosts, screen share, AINS and low stream are hidden.
 4. **Screen share:** shared by Host 1. Other hosts and the audience subscribe to it.
 5. **Audience:** count and pricing mode:
    - *Interactive Live Streaming*: ultra-low latency, standard RTC rates.
@@ -54,6 +55,7 @@ Prices are USD per 1,000 minutes.
 |---|---|
 | Web Page Recording | $14 (720p) / $28 (1080p) |
 | AI Noise Suppression | $0.59 per host |
+| Media Gateway | $0.99 audio / $2.99 video, no transcoding / $5.99 video, with transcoding (flat per stream, any resolution) |
 | Real-Time STT | $16.99 per host, while their audio is published |
 | Translation | $8.99 per host, per target language (on top of STT) |
 | Language identification (2+ source languages) | $5.00 |

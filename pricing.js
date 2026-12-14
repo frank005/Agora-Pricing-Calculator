@@ -32,6 +32,9 @@
         cloudRecording: { audio: 1.49, hd: 5.99, fullhd: 13.49, '2k': 23.99, '2kplus': 53.99 },
         // Web Page Recording
         webRecording: { '720p': 14.0, '1080p': 28.0 },
+        // Media Gateway (RTMP/SRT ingest into a channel). Flat rates, not tiered
+        // by resolution. https://docs.agora.io/en/media-gateway/overview/pricing
+        mediaGateway: { audio: 0.99, video: 2.99, videoTranscode: 5.99 },
         ains: 0.59,            // per host minute
         stt: 16.99,            // per host minute while the host's audio is published (unmuted)
         translation: 8.99,     // same minutes as STT, per target language
@@ -119,6 +122,8 @@
         ains: false,
         cloudRecording: false,
         webRecording: false,
+        mediaGateway: 'none',         // 'none' | 'plain' (no transcoding) | 'transcode'
+        mgRes: '1080p',               // resolution key, or 'audio' for audio-only ingest
         webRes: '720p',
         stt: false,
         sttLanguages: 1,
@@ -132,6 +137,7 @@
             rtc: zeros(),
             bs: zeros(),
             ains: 0,
+            mediaGateway: 0,
             transcription: 0,
             translation: 0,
             recordingEnabled: false,
@@ -193,6 +199,7 @@
                 d = !adv ? s.discounts.rtc : (it.pool === 'bs' ? a.bs[it.tierKey] : a.rtc[it.tierKey]);
                 break;
             case 'ains': d = adv ? a.ains : s.discounts.rtc; break;
+            case 'mg': d = adv ? a.mediaGateway : s.discounts.rtc; break;
             case 'transcription': d = adv ? a.transcription : s.discounts.services; break;
             case 'translation': d = adv ? a.translation : s.discounts.services; break;
             case 'cloud': d = adv && a.recordingEnabled ? a.cloud[it.tierKey] : s.discounts.recording; break;
@@ -210,7 +217,16 @@
         const s = mergeState(DEFAULT_STATE, input || {});
         const d = clamp(s.duration, 0, 1e7);
         const n = Math.max(1, Math.floor(clamp(s.sessions, 1, 1e6)));
-        const hosts = (s.hosts || []).filter(r => RESOLUTIONS[r]);
+        // Media Gateway replaces the hosts: the ingested stream is the only publisher.
+        const mg = (s.mediaGateway === 'plain' || s.mediaGateway === 'transcode') ? s.mediaGateway : null;
+        const mgRes = s.mgRes === 'audio' || RESOLUTIONS[s.mgRes] ? s.mgRes : '1080p';
+        const hosts = mg ? [] : (s.hosts || []).filter(r => RESOLUTIONS[r]);
+        // Video publishers the audience and recording see
+        const publishers = mg
+            ? (mgRes === 'audio' ? [] : [{ name: 'Media Gateway', res: mgRes }])
+            : hosts.map((r, j) => ({ name: 'Host ' + (j + 1), res: r }));
+        const hasPublisher = mg ? true : hosts.length > 0;
+        const speakers = mg ? 1 : hosts.length;   // audio streams for STT
         const audience = Math.floor(clamp(s.audience, 0, 1e9));
         const lowHosts = s.lowStream === 'all';
         const lowAud = s.lowStream === 'all' || s.lowStream === 'audience';
@@ -257,12 +273,28 @@
             });
         }
 
+        // --- Media Gateway ingest ---
+        if (mg) {
+            const audioOnly = mgRes === 'audio';
+            items.push({
+                id: 'mg', kind: 'mg', category: 'rtc',
+                name: 'Media Gateway',
+                mode: audioOnly ? 'Audio only' : (mg === 'transcode' ? 'With transcoding' : 'No transcoding'),
+                publishes: audioOnly ? 'Audio stream' : resLabel(mgRes) + ' stream' + (mg === 'transcode' ? ' (transcoded)' : ''),
+                tierKey: null, pool: null, discountKey: 'mg',
+                rate: audioOnly ? PRICING.mediaGateway.audio : (mg === 'transcode' ? PRICING.mediaGateway.videoTranscode : PRICING.mediaGateway.video),
+                units: 1, minutes: d,
+                note: 'Flat rate per streaming process (start to stop), not tiered by resolution. The audience and recording are still billed at the stream\'s resolution.'
+            });
+        }
+
         // --- Audience: subscribes to all hosts (+ screen share) ---
         let audienceItem = null;
         if (audience > 0) {
-            const subs = hosts.map((r, j) => {
-                const rv = received(r, lowAud);
-                return { name: 'Host ' + (j + 1), res: rv.res, low: rv.low, px: pixels(rv.res) };
+            // Low stream applies to SDK hosts only; a Media Gateway stream is received as ingested.
+            const subs = publishers.map(p => {
+                const rv = received(p.res, lowAud && !mg);
+                return { name: p.name, res: rv.res, low: rv.low, px: pixels(rv.res) };
             });
             if (s.screenshare && hosts.length > 0) subs.push({ name: 'Screen share', res: s.screenshareRes, low: false, px: pixels(s.screenshareRes) });
             const aggPx = subs.reduce((a, x) => a + x.px, 0);
@@ -288,9 +320,9 @@
             });
         }
 
-        if (s.cloudRecording && hosts.length > 0) {
-            const recSubs = hosts.map((r, j) => ({ name: 'Host ' + (j + 1), res: r, px: pixels(r) }));
-            if (s.screenshare) recSubs.push({ name: 'Screen share', res: s.screenshareRes, px: pixels(s.screenshareRes) });
+        if (s.cloudRecording && hasPublisher) {
+            const recSubs = publishers.map(p => ({ name: p.name, res: p.res, px: pixels(p.res) }));
+            if (s.screenshare && hosts.length > 0) recSubs.push({ name: 'Screen share', res: s.screenshareRes, px: pixels(s.screenshareRes) });
             const aggPx = recSubs.reduce((a, x) => a + x.px, 0);
             const tier = tierFor(aggPx);
             items.push({
@@ -311,21 +343,22 @@
             });
         }
 
-        if (s.stt && hosts.length > 0) {
+        if (s.stt && speakers > 0) {
             const pct = clamp(s.sttUnmutedPct, 0, 100);
-            const sttMinutes = hosts.length * d * pct / 100;
+            const sttMinutes = speakers * d * pct / 100;
+            const who = mg ? 'Media Gateway audio stream' : hosts.length + ' host' + (hosts.length === 1 ? '' : 's');
             const langs = Math.max(1, Math.floor(clamp(s.sttLanguages, 1, 100)));
             items.push({
                 id: 'stt', kind: 'stt', category: 'services', name: 'Real-Time Speech-to-Text',
                 pool: null, discountKey: 'transcription', tierKey: null,
-                rate: PRICING.stt, units: hosts.length, minutes: sttMinutes,
-                note: hosts.length + ' host' + (hosts.length === 1 ? '' : 's') + ' × ' + pct + '% of the session unmuted. Silence is still billed unless the host is muted.'
+                rate: PRICING.stt, units: speakers, minutes: sttMinutes,
+                note: who + ' × ' + pct + '% of the session unmuted. Silence is still billed unless the audio is muted.'
             });
             if (langs >= 2) {
                 items.push({
                     id: 'lid', kind: 'lid', category: 'services', name: 'Language Identification',
                     pool: null, discountKey: null, tierKey: null,
-                    rate: PRICING.lid, units: hosts.length, minutes: sttMinutes,
+                    rate: PRICING.lid, units: speakers, minutes: sttMinutes,
                     note: langs + ' source languages require LID (not discounted).'
                 });
             }
@@ -334,7 +367,7 @@
                 items.push({
                     id: 'translation', kind: 'translation', category: 'services', name: 'Real-Time Translation',
                     pool: null, discountKey: 'translation', tierKey: null,
-                    rate: PRICING.translation, units: hosts.length, minutes: sttMinutes * tl,
+                    rate: PRICING.translation, units: speakers, minutes: sttMinutes * tl,
                     note: tl + ' target language' + (tl === 1 ? '' : 's') + ' (billed per language, on top of STT).'
                 });
             }
@@ -402,7 +435,7 @@
             totals[p].discount = round2(totals[p].list - totals[p].net);
         });
 
-        return { state: s, duration: d, sessions: n, hostCount: hosts.length, items, audienceItem, pools, totals };
+        return { state: s, duration: d, sessions: n, hostCount: hosts.length, mediaGateway: mg, mgRes, items, audienceItem, pools, totals };
     }
 
     /*

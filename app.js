@@ -198,6 +198,7 @@
         return el.value;
     }
     function applyStateToForm(root) {
+        $$('[data-mg]', root).forEach(el => { el.checked = state.mediaGateway === el.dataset.mg; });
         $$('[data-bind]', root).forEach(el => {
             const v = getPath(state, el.dataset.bind);
             if (el.type === 'checkbox') el.checked = !!v;
@@ -255,6 +256,8 @@
         $('#source-link').href = PRICING.sourceUrl;
         $$('[data-bind="screenshareRes"]').forEach(el => { el.innerHTML = resOptions(HOST_RES); });
         $$('[data-bind="lowStreamRes"]').forEach(el => { el.innerHTML = resOptions(LOW_RES); });
+        $('#mg-res').innerHTML = '<option value="audio">Audio only</option>' + resOptions(HOST_RES);
+        $$('[data-price-mg]').forEach(el => { el.textContent = rate(PRICING.mediaGateway[el.dataset.priceMg]) + '/1k min'; });
         $$('[data-price]').forEach(el => { el.textContent = rate(PRICING[el.dataset.price]) + '/1k min' + (el.dataset.price === 'translation' ? ' per language' : ''); });
 
         $('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-preset="${i}">${esc(p.label)}</button>`).join('');
@@ -320,6 +323,11 @@
             if (el.dataset.bind) {
                 const v = readValue(el);
                 if (v !== undefined) setPath(state, el.dataset.bind, v);
+            } else if (el.dataset.mg !== undefined) {
+                // Two checkboxes, at most one on: "no transcoding" or "with transcoding"
+                state.mediaGateway = el.checked ? el.dataset.mg : 'none';
+                $$('[data-mg]').forEach(x => { if (x !== el) x.checked = false; });
+                updateHostCount();
             } else if (el.dataset.hostIndex !== undefined) {
                 state.hosts[+el.dataset.hostIndex] = el.value;
             } else if (el.dataset.tierTo !== undefined) {
@@ -369,7 +377,10 @@
                 <button type="button" class="icon-btn" data-remove-host="${i}" aria-label="Remove host ${i + 1}" ${state.hosts.length <= 1 ? 'disabled' : ''}>×</button>
             </div>`).join('');
         $$('[data-host-index]', c).forEach(sel => { sel.value = state.hosts[+sel.dataset.hostIndex]; });
-        $('#host-count').textContent = '(' + state.hosts.length + ')';
+        updateHostCount();
+    }
+    function updateHostCount() {
+        $('#host-count').textContent = state.mediaGateway !== 'none' ? '(replaced by Media Gateway)' : '(' + state.hosts.length + ')';
     }
     function subsText(it) {
         if (!it.subs || it.subs.length === 0) return 'Subscribes to no video, so billed at the audio rate';
@@ -490,6 +501,9 @@
                 sub = subsText(it);
             } else if (it.kind === 'cloud') {
                 sub = 'Records ' + it.subs.map(x => RESOLUTIONS[x.res].label).join(' + ') + ' = ' + num(it.aggPx) + ' px';
+            } else if (it.kind === 'mg') {
+                label = 'Media Gateway · ' + it.mode;
+                sub = it.publishes + ' · flat rate';
             } else if (it.kind === 'screenshare') {
                 sub = 'Publishes only, so billed at the audio rate';
             }
@@ -599,7 +613,7 @@
             <div class="detail-summary">
                 <div><small>Duration</small><strong>${num(model.duration)} min</strong></div>
                 <div><small>Sessions / month</small><strong>${num(model.sessions)}</strong></div>
-                <div><small>Hosts</small><strong>${model.hostCount}</strong></div>
+                <div><small>Hosts</small><strong>${model.mediaGateway ? 'Media Gateway (' + (model.mgRes === 'audio' ? 'audio' : RESOLUTIONS[model.mgRes].label) + ', ' + (model.mediaGateway === 'transcode' ? 'transcoded' : 'no transcoding') + ')' : model.hostCount}</strong></div>
                 <div><small>Audience</small><strong>${num(s.audience)} (${s.audienceMode === 'bs' ? 'Broadcast' : 'Interactive'})</strong></div>
                 <div><small>Low stream</small><strong>${s.lowStream === 'none' ? 'Off' : (s.lowStream === 'all' ? 'Everyone' : 'Audience') + ' · ' + RESOLUTIONS[s.lowStreamRes].label}</strong></div>
             </div>`;
@@ -629,6 +643,7 @@
         html += `<h4>Billing assumptions</h4><ul class="notes">
             <li>Each user is billed by <strong>aggregate resolution</strong>: the sum of all video streams they subscribe to. A user who subscribes to no video is billed at the audio rate. Audio is not billed separately when video is subscribed.</li>
             <li>Hosts subscribe to every other host. The audience subscribes to every host. Screen share is published by Host 1 as a separate user billed at the audio rate.</li>
+            ${model.mediaGateway ? `<li>Media Gateway replaces the hosts. It's billed at a flat ${rate(model.items.find(i => i.kind === 'mg').rate)}/1k min from start to stop, whatever the resolution, and isn't counted toward free or package minutes. The audience and recording subscribe to the ingested stream at its resolution. AI Noise Suppression doesn't apply because there's no SDK host.</li>` : ''}
             <li>With the low-quality stream enabled, subscribers are billed at the low-stream resolution they receive.</li>
             <li>Cloud Recording is billed per recording session at the aggregate resolution of the recorded streams. Idle time with no publishers (billed at the audio rate) isn't included.</li>
             <li>Speech-to-Text and Translation are billed for every minute a host's audio is published, including silence. Only muting or unpublishing stops billing. The "audio unmuted %" input covers hosts who mute when they aren't talking. Translation is charged per target language on top of STT. Language identification applies with 2+ source languages and isn't discounted.</li>
@@ -703,7 +718,7 @@
             ['Customer', model.state.customer.trim()],
             ['Prices verified', PRICING.verified],
             ['Duration (min)', model.duration], ['Sessions per month', model.sessions],
-            ['Hosts', model.hostCount], ['Audience', model.state.audience], ['Audience mode', model.state.audienceMode === 'bs' ? 'Broadcast Streaming' : 'Interactive Live Streaming'],
+            ['Hosts', model.mediaGateway ? 'Media Gateway (' + model.mediaGateway + ', ' + model.mgRes + ')' : model.hostCount], ['Audience', model.state.audience], ['Audience mode', model.state.audienceMode === 'bs' ? 'Broadcast Streaming' : 'Interactive Live Streaming'],
             [],
             ['Item', 'Subscribes to / notes', 'Aggregate px', 'Tier', 'Rate per 1k min', 'Minutes/session', 'List/session', 'Discount %', 'Net/session', 'Minutes/month', 'List/month', 'Net/month']
         ];

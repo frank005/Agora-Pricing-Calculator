@@ -329,3 +329,8 @@ table { border-collapse: collapse; width: 100%; }
     body.print-details .popup-footer, body.print-details .close-btn { display: none; }
     .tier, .bar span, .band, .scale { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Media Gateway options in the Hosts card */
+.mg-options { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.mg-panel .field select { width: auto; min-width: 240px; }
+.mg-panel .help { margin-top: 10px; }

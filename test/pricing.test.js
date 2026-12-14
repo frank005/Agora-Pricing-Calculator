@@ -145,6 +145,39 @@ test('package analysis picks cheapest option', () => {
     assert.equal(pk.best.cost, 946.69);
 });
 
+test('Media Gateway without transcoding replaces hosts; audience billed at stream resolution', () => {
+    const m = P.compute({ ...base, hosts: ['720p', '720p', '720p'], audience: 100, duration: 1000, mediaGateway: 'plain', mgRes: '1080p', screenshare: true, ains: true });
+    assert.equal(m.items.filter(i => i.kind === 'host').length, 0);
+    assert.equal(item(m, 'screenshare'), undefined);
+    assert.equal(item(m, 'ains'), undefined);                 // SDK extension, no SDK host
+    assert.equal(item(m, 'mg').r.session.net, 2.99);
+    assert.equal(item(m, 'audience').aggPx, 2073600);         // one 1080p stream
+    assert.equal(item(m, 'audience').tierKey, 'fullhd');
+});
+
+test('Media Gateway with transcoding and audio-only', () => {
+    const t = P.compute({ ...base, duration: 1000, mediaGateway: 'transcode', mgRes: '720p', audience: 10 });
+    assert.equal(item(t, 'mg').rate, 5.99);
+    assert.equal(item(t, 'audience').tierKey, 'hd');
+    const a = P.compute({ ...base, duration: 1000, mediaGateway: 'transcode', mgRes: 'audio', audience: 10 });
+    assert.equal(item(a, 'mg').rate, 0.99);
+    assert.equal(item(a, 'audience').tierKey, 'audio');
+});
+
+test('Media Gateway feeds recording and STT; low stream does not apply to it', () => {
+    const m = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', mgRes: '4k', audience: 5, lowStream: 'all', cloudRecording: true, stt: true });
+    assert.equal(item(m, 'audience').aggPx, 3840 * 2160);
+    assert.equal(item(m, 'cloud').tierKey, '2kplus');
+    assert.equal(item(m, 'stt').minutes, 1000);                // one audio stream
+});
+
+test('Media Gateway uses the RTC discount (simple) or its own advanced discount', () => {
+    const m = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', discounts: { rtc: 10, recording: 0, services: 0 } });
+    assert.equal(item(m, 'mg').r.session.net, 2.69);
+    const a = P.compute({ ...base, duration: 1000, mediaGateway: 'plain', adv: { enabled: true, mediaGateway: 50 } });
+    assert.equal(item(a, 'mg').r.session.net, 1.5);
+});
+
 test('invalid input is clamped, not NaN', () => {
     const m = P.compute({ hosts: ['720p', 'bogus'], audience: -5, duration: 'abc', sessions: 0, discounts: { rtc: 150 } });
     assert.ok(Number.isFinite(m.totals.session.net));
