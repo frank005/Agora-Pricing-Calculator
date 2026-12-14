@@ -4,20 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Agora SDK Pricing Calculator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="assets/agora-logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <div class="app">
     <header class="app-header">
-        <h1>Agora SDK Pricing Calculator</h1>
-        <p class="subtitle">Unofficial estimate based on Agora list prices · last verified <span id="verified-date"></span></p>
+        <div class="brand">
+            <img src="assets/agora-logo.svg" alt="Agora" class="logo" width="96" height="33" />
+            <span class="brand-divider" aria-hidden="true"></span>
+            <div>
+                <h1>Pricing Calculator</h1>
+                <p class="subtitle">Unofficial estimate from Agora list prices · verified <span id="verified-date"></span></p>
+            </div>
+        </div>
+        <div class="mode-toggle" role="radiogroup" aria-label="Calculator mode">
+            <label><input type="radio" name="mode" value="simple" data-bind="mode" /><span>Quick estimate</span></label>
+            <label><input type="radio" name="mode" value="full" data-bind="mode" /><span>Full calculator</span></label>
+        </div>
     </header>
 
     <div class="layout">
         <!-- ================= INPUTS ================= -->
         <main class="inputs">
-            <section class="card">
+            <section class="card" data-show="mode=full">
                 <div class="card-head">
                     <h2>Customer quote</h2>
                     <button type="button" class="link-btn" id="new-quote-btn">New quote</button>
@@ -33,7 +47,7 @@
                 <p class="help quote-status" id="quote-status"></p>
             </section>
 
-            <section class="card">
+            <section class="card" data-show="mode=full">
                 <div class="card-head">
                     <h2>Quick start</h2>
                     <button type="button" class="link-btn" id="reset-btn">Reset scenario</button>
@@ -48,7 +62,7 @@
                         <span>Duration per session (minutes)</span>
                         <input type="number" min="0" data-bind="duration" />
                     </label>
-                    <label class="field">
+                    <label class="field" data-show="mode=full">
                         <span>Sessions per month</span>
                         <input type="number" min="1" data-bind="sessions" />
                     </label>
@@ -63,7 +77,7 @@
                 <p class="help">Each host publishes video and subscribes to every other host. The tier badge shows what each host is billed at.</p>
                 <div id="hosts-container" class="hosts"></div>
 
-                <div class="option-row">
+                <div class="option-row" data-show="mode=full">
                     <label class="check"><input type="checkbox" data-bind="screenshare" /> Screen share (shared by Host 1)</label>
                     <select data-bind="screenshareRes" data-show="screenshare" class="res-select"></select>
                 </div>
@@ -81,7 +95,7 @@
                     <label><input type="radio" name="audienceMode" value="bs" data-bind="audienceMode" />
                         <span><strong>Broadcast Streaming</strong><small>Low latency · audience-only rates</small></span></label>
                 </div>
-                <div class="option-row">
+                <div class="option-row" data-show="mode=full">
                     <label class="field inline">
                         <span>Low-quality (dual) stream</span>
                         <select data-bind="lowStream">
@@ -97,7 +111,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card" data-show="mode=full">
                 <h2>Add-ons</h2>
                 <div class="addon">
                     <label class="check"><input type="checkbox" data-bind="ains" /> AI Noise Suppression <span class="price-tag" data-price="ains"></span></label>
@@ -127,14 +141,14 @@
             <section class="card">
                 <div class="card-head">
                     <h2>Discounts</h2>
-                    <button type="button" class="btn-small" id="open-advanced-btn">Advanced…</button>
+                    <button type="button" class="btn-small" id="open-advanced-btn" data-show="mode=full">Advanced…</button>
                 </div>
                 <div class="grid-3">
-                    <label class="field"><span>RTC &amp; AINS (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
-                    <label class="field"><span>Recording (%)</span><input type="number" min="0" max="100" data-bind="discounts.recording" data-disable="adv.enabled&&adv.recordingEnabled" /></label>
-                    <label class="field"><span>STT &amp; Translation (%)</span><input type="number" min="0" max="100" data-bind="discounts.services" data-disable="adv.enabled" /></label>
+                    <label class="field"><span data-show="mode=full">RTC &amp; AINS (%)</span><span data-show="mode=simple">Discount (%)</span><input type="number" min="0" max="100" data-bind="discounts.rtc" data-disable="adv.enabled" /></label>
+                    <label class="field" data-show="mode=full"><span>Recording (%)</span><input type="number" min="0" max="100" data-bind="discounts.recording" data-disable="adv.enabled&&adv.recordingEnabled" /></label>
+                    <label class="field" data-show="mode=full"><span>STT &amp; Translation (%)</span><input type="number" min="0" max="100" data-bind="discounts.services" data-disable="adv.enabled" /></label>
                 </div>
-                <div class="advanced-status" data-show="adv.enabled">
+                <div class="advanced-status" data-show="mode=full&&adv.enabled">
                     Advanced discounts are on<span data-show="adv.rtcTiered"> · volume tiers active</span>.
                     <button type="button" class="link-btn" id="disable-advanced-btn">Turn off</button>
                 </div>
@@ -144,7 +158,7 @@
         <!-- ================= RESULTS ================= -->
         <aside class="results">
             <section class="card sticky">
-                <div class="period-toggle" role="tablist" aria-label="Period">
+                <div class="period-toggle" role="tablist" aria-label="Period" data-show="mode=full">
                     <button type="button" data-period="session" class="active">Per session</button>
                     <button type="button" data-period="month">Per month</button>
                     <button type="button" data-period="year">Per year</button>
@@ -155,7 +169,7 @@
                     <div class="hero-amount" id="hero-amount">$0.00</div>
                     <div class="hero-sub" id="hero-sub"></div>
                 </div>
-                <div class="mini-totals" id="mini-totals"></div>
+                <div class="mini-totals" id="mini-totals" data-show="mode=full"></div>
 
                 <table class="line-items">
                     <thead><tr><th>Item</th><th class="num">Cost</th></tr></thead>
@@ -165,14 +179,15 @@
 
                 <div id="comparison"></div>
 
-                <details class="packages" id="packages">
+                <details class="packages" id="packages" data-show="mode=full">
                     <summary>Self-serve package comparison</summary>
                     <div id="packages-body"></div>
                 </details>
 
+                <p class="simple-hint" data-show="mode=simple">Need screen share, recording, STT, monthly totals or saved customer quotes? <button type="button" class="link-btn" id="go-full-btn">Open the full calculator →</button></p>
                 <div class="actions">
                     <button type="button" class="btn" id="details-btn">Cost details</button>
-                    <button type="button" class="btn" id="tiers-btn">Tier breakdown</button>
+                    <button type="button" class="btn ghost" id="tiers-btn">Tier breakdown</button>
                     <button type="button" class="btn ghost" id="share-btn">Copy share link</button>
                     <button type="button" class="btn ghost" id="csv-btn">Export CSV</button>
                     <button type="button" class="btn ghost" id="pdf-btn">Export PDF</button>

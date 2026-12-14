@@ -10,6 +10,15 @@ Prices last verified: **December 14, 2026**.
 
 Open `index.html` in a browser. There is no build step. (Use a local server such as `python3 -m http.server` if you want the share-link "copy" button to use the clipboard API.)
 
+The page has two modes, switched in the header:
+
+- **Quick estimate** (default): hosts and their resolutions, audience size and mode, duration, and one discount. It gives a per-session cost.
+- **Full calculator**: everything below, including screen share, low stream, add-ons, monthly and yearly totals, advanced discounts, package comparison and saved customer quotes. Settings made here are kept, but ignored, while you're in Quick estimate.
+
+The UI follows the agora.io design system: dark canvas, Agora blue `#00c2ff`, MiSans/Inter type and pill buttons. The logo is the official SVG from agora.io (`assets/agora-logo.svg`).
+
+### Full calculator
+
 1. Enter the **customer name** (optional). **Save quote** stores the scenario and discounts in this browser, and you can reopen it later from the saved-quotes list. **New quote** starts from a clean slate.
 1. Pick a **Quick start** preset or set the scenario manually.
 2. **Session:** duration and sessions per month.
@@ -78,7 +87,8 @@ The package panel compares list pay-as-you-go RTC cost against each package. It 
 
 ```
 index.html            UI markup
-style.css             Styles (tier colors defined as CSS variables)
+style.css             Styles (agora.io design tokens and tier colors as CSS variables)
+assets/               Official Agora logo (SVG)
 pricing.js            ALL prices and the calculation engine (no DOM)
 app.js                UI: data binding, rendering, popups, saved quotes, export, share links
 test/pricing.test.js  Engine tests: node test/pricing.test.js

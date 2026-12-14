@@ -11,7 +11,7 @@
 
     let state = loadState();
     let period = 'session';
-    let model = P.compute(state);
+    let model = P.compute(effectiveState(state));
 
     // ------------------------------------------------------------------
     // Formatting helpers
@@ -76,6 +76,19 @@
                 localStorage.setItem(STORAGE_KEY + '.open', openQuoteKey || '');
             } catch (e) { /* ignore */ }
         }, 200);
+    }
+
+    // Quick-estimate mode only uses hosts, audience, duration and one discount.
+    // Full-calculator settings stay in state (so switching back restores them)
+    // but are ignored here.
+    function effectiveState(s) {
+        if (s.mode !== 'simple') return s;
+        return Object.assign({}, s, {
+            sessions: 1, screenshare: false, lowStream: 'none',
+            ains: false, cloudRecording: false, webRecording: false, stt: false, translation: false,
+            discounts: { rtc: s.discounts.rtc, recording: 0, services: 0 },
+            adv: Object.assign({}, s.adv, { enabled: false })
+        });
     }
 
     // ------------------------------------------------------------------
@@ -149,7 +162,9 @@
         const q = openQuoteKey ? readQuotes()[openQuoteKey] : null;
         const dirty = q ? stateJson(q.state) !== stateJson(state) : !!state.customer.trim();
         if (dirty && !confirm('Start a new quote? Unsaved changes to the current one will be lost.')) return;
+        const mode = state.mode;
         state = P.clone(P.DEFAULT_STATE);
+        state.mode = mode;
         openQuoteKey = null;
         renderHosts();
         applyStateToForm();
@@ -286,13 +301,8 @@
         $('#mobile-total').onclick = () => $('.results').scrollIntoView({ behavior: 'smooth' });
         $('#csv-btn').onclick = $('#details-csv-btn').onclick = exportCsv;
         $('#pdf-btn').onclick = $('#details-pdf-btn').onclick = exportPdf;
-        $$('.period-toggle button').forEach(b => {
-            b.onclick = () => {
-                period = b.dataset.period;
-                $$('.period-toggle button').forEach(x => x.classList.toggle('active', x === b));
-                renderResults();
-            };
-        });
+        $$('.period-toggle button').forEach(b => { b.onclick = () => { setPeriod(b.dataset.period); renderResults(); }; });
+        $('#go-full-btn').onclick = () => { state.mode = 'full'; applyStateToForm(); recalc(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
         // Popups: close on X / Done / backdrop / Escape
         $$('.popup-overlay').forEach(ov => {
@@ -339,6 +349,11 @@
             const rm = e.target.closest('[data-remove-tier]');
             if (rm) removeTier(pool, +rm.dataset.removeTier);
         }));
+    }
+
+    function setPeriod(p) {
+        period = p;
+        $$('.period-toggle button').forEach(x => x.classList.toggle('active', x.dataset.period === p));
     }
 
     // ------------------------------------------------------------------
@@ -447,7 +462,8 @@
         rafPending = true;
         requestAnimationFrame(() => {
             rafPending = false;
-            model = P.compute(state);
+            if (state.mode === 'simple' && period !== 'session') setPeriod('session');
+            model = P.compute(effectiveState(state));
             updateConditionals();
             updateHostBadges();
             updateQuoteStatus();
@@ -526,7 +542,7 @@
         const el = $('#comparison');
         if (!model.audienceItem) { el.innerHTML = ''; return; }
         const isBS = model.state.audienceMode === 'bs';
-        const alt = P.compute(Object.assign({}, state, { audienceMode: isBS ? 'ils' : 'bs' }));
+        const alt = P.compute(effectiveState(Object.assign({}, state, { audienceMode: isBS ? 'ils' : 'bs' })));
         const cur = model.totals[period].net, other = alt.totals[period].net;
         const diff = P.round2(Math.abs(cur - other));
         const ratio = cur > 0 ? diff / Math.max(cur, other) * 100 : 0;

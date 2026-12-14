@@ -105,6 +105,7 @@
     }
 
     const DEFAULT_STATE = {
+        mode: 'simple',               // 'simple' (quick estimate) | 'full'; UI only
         customer: '',                 // label only; not used in the math
         hosts: ['720p', '720p'],
         audience: 100,
